@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027-2028 Wedding Budget Calculator | Free Interactive Tool</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background-color: #F8F6F1; color: #1F2937; }
+    .sage-bg { background-color: #2F5244; }
+    .sage-text { color: #2F5244; }
+    .sage-soft { background-color: #EAF1EE; }
+    input[type="range"] { accent-color: #2F5244; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="sage-bg text-white py-8 px-4 sm:px-8 shadow-sm">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs font-semibold tracking-wider uppercase bg-white/15 px-3 py-1 rounded-full mb-2">Free 2027–2028 Wedding Tool</span>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Smart Wedding Budget Calculator</h1>
+        <p class="text-emerald-100 text-sm sm:text-base mt-1">Plan your realistic 10-category wedding budget in 60 seconds — zero spreadsheets needed to start.</p>
+      </div>
+      <button id="resetBtn" type="button" class="self-start sm:self-center bg-white/15 hover:bg-white/25 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        Reset Defaults
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+    <!-- Top Inputs -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label for="currencySelect" class="block text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">Currency</label>
+          <select id="currencySelect" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700">
+            <option value="$" selected>USD ($)</option>
+            <option value="£">GBP (£)</option>
+            <option value="€">EUR (€)</option>
+            <option value="CA$">CAD (CA$)</option>
+            <option value="A$">AUD (A$)</option>
+            <option value="NT$">TWD (NT$)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label for="budgetInput" class="text-xs font-semibold uppercase tracking-wide text-stone-500">Total Wedding Budget</label>
+            <span id="budgetBadge" class="text-sm font-bold sage-text">$30,000</span>
+          </div>
+          <input id="budgetInput" type="number" min="1000" max="500000" step="500" value="30000" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-semibold mb-2 focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="budgetSlider" type="range" min="5000" max="150000" step="1000" value="30000" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label for="guestInput" class="text-xs font-semibold uppercase tracking-wide text-stone-500">Estimated Guests</label>
+            <span id="guestBadge" class="text-sm font-bold sage-text">120 guests</span>
+          </div>
+          <input id="guestInput" type="number" min="2" max="1000" step="5" value="120" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-semibold mb-2 focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+          <input id="guestSlider" type="range" min="10" max="400" step="5" value="120" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Preset Buttons -->
+      <div class="mt-6 pt-5 border-t border-stone-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-stone-500 uppercase tracking-wide mr-1">Quick Style Presets:</span>
+        <button type="button" data-preset="classic" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-emerald-900 text-white transition">Classic Balanced</button>
+        <button type="button" data-preset="intimate" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Intimate Foodie</button>
+        <button type="button" data-preset="photo" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Photo &amp; Decor First</button>
+        <button type="button" data-preset="micro" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Micro Wedding ($15k)</button>
+      </div>
+    </section>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Cost Per Guest</p>
+        <p id="kpiPerGuest" class="text-2xl font-bold sage-text mt-1">$250</p>
+        <p class="text-xs text-stone-500 mt-1">All-in average per attendee</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Allocation Total</p>
+        <p id="kpiTotalPct" class="text-2xl font-bold sage-text mt-1">100%</p>
+        <p id="kpiPctHint" class="text-xs text-emerald-700 mt-1">Perfectly balanced at 100%</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Safety Cushion (Contingency)</p>
+        <p id="kpiContingency" class="text-2xl font-bold sage-text mt-1">$1,500</p>
+        <p class="text-xs text-stone-500 mt-1">Recommended 5–10% buffer</p>
+      </div>
+    </section>
+
+    <!-- Main Split: Table + Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-stone-800">10-Category Budget Breakdown</h2>
+          <button id="normalizeBtn" type="button" class="text-xs font-semibold sage-text hover:underline">Auto-Balance to 100%</button>
+        </div>
+        <div id="categoryList" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+          <h2 class="text-lg font-bold text-stone-800 mb-3">Visual Split</h2>
+          <div class="relative h-64">
+            <canvas id="budgetChart"></canvas>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button id="copySummaryBtn" type="button" class="flex-1 sage-bg hover:opacity-95 text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition">
+              Copy Budget Summary
+            </button>
+          </div>
+          <p id="copyToast" class="text-xs text-emerald-700 font-medium mt-2 hidden">Copied to clipboard!</p>
+        </div>
+
+        <!-- Lead Magnet -> Core Offer Conversion Card -->
+        <div class="sage-soft rounded-2xl border border-emerald-900/15 p-6">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider sage-text mb-1">Next Step — Stop Overwhelm</span>
+          <h3 class="text-lg font-bold text-stone-900">Ready to Track Actual Quotes, RSVPs &amp; Seating?</h3>
+          <p class="text-sm text-stone-700 mt-2 leading-relaxed">
+            Upgrade to the <strong>Simple &amp; Modern Wedding Planner (2027–2028)</strong>: 10 clean tabs (not 33 messy sheets), 84 prefilled checklist tasks, native Google Sheets + Excel files, and a zero-breakage formula design.
+          </p>
+          <ul class="text-xs text-stone-700 mt-3 space-y-1.5">
+            <li>&#10003; Auto-linked Dashboard, Budget, Guest List &amp; Seating</li>
+            <li>&#10003; Works in both Google Sheets &amp; Microsoft Excel</li>
+            <li>&#10003; Includes 30-Day No-Questions-Asked Guarantee</li>
+          </ul>
+          <div class="mt-4 space-y-2">
+            <a href="https://payhip.com/b/cbUpE" target="_blank" rel="noopener noreferrer" class="block w-full text-center sage-bg hover:opacity-95 text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition">
+              Get the 10-Tab Wedding Planner ($12.99) &rarr;
+            </a>
+            <a href="https://payhip.com/b/3XfAm" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-semibold py-2 px-4 rounded-xl transition">
+              Add Vendor Email &amp; AI Prompt Pack ($7.99)
+            </a>
+          </div>
+          <form id="leadForm" class="mt-4 pt-3 border-t border-emerald-900/10 space-y-2">
+            <input id="emailInput" type="email" required placeholder="Or enter your email for budget tips &amp; updates" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+            <button type="submit" class="w-full bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold py-2 px-4 rounded-xl transition">
+              Save My Budget Summary by Email
+            </button>
+          </form>
+          <p class="text-[11px] text-stone-500 mt-3 text-center">Created by CalmGrid Studio · Instant Digital Download</p>
+          <p id="leadMsg" class="text-xs font-medium text-emerald-800 mt-2 hidden"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_CATEGORIES = [
+      { id: 'venue', name: 'Venue & Catering', pct: 40, color: '#2F5244' },
+      { id: 'photo', name: 'Photography & Video', pct: 12, color: '#4A7563' },
+      { id: 'decor', name: 'Flowers & Decor', pct: 10, color: '#6E9887' },
+      { id: 'attire', name: 'Attire & Beauty', pct: 8, color: '#94B6A7' },
+      { id: 'music', name: 'Music & Entertainment', pct: 8, color: '#B47B38' },
+      { id: 'planner', name: 'Planner / Coordinator', pct: 6, color: '#CFA063' },
+      { id: 'contingency', name: 'Emergency Contingency', pct: 5, color: '#D97757' },
+      { id: 'transport', name: 'Transportation & Lodging', pct: 4, color: '#64748B' },
+      { id: 'rings', name: 'Rings, Favors & Gifts', pct: 4, color: '#94A3B8' },
+      { id: 'stationery', name: 'Invitations & Stationery', pct: 3, color: '#CBD5E1' }
+    ];
+
+    const PRESETS = {
+      classic: { budget: 30000, guests: 120, pcts: [40, 12, 10, 8, 8, 6, 5, 4, 4, 3] },
+      intimate: { budget: 25000, guests: 60, pcts: [46, 12, 8, 7, 6, 5, 6, 4, 4, 2] },
+      photo: { budget: 35000, guests: 110, pcts: [34, 18, 15, 8, 7, 5, 5, 3, 3, 2] },
+      micro: { budget: 15000, guests: 35, pcts: [42, 16, 10, 8, 5, 4, 6, 3, 4, 2] }
+    };
+
+    let state = {
+      currency: '$',
+      budget: 30000,
+      guests: 120,
+      categories: DEFAULT_CATEGORIES.map(c => ({ ...c }))
+    };
+
+    let chartInstance = null;
+
+    function fmt(amount) {
+      return state.currency + Math.round(amount).toLocaleString('en-US');
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryList');
+      container.innerHTML = '';
+      state.categories.forEach((cat, idx) => {
+        const amount = (state.budget * cat.pct) / 100;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-stone-50 border border-stone-200/80';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${cat.color}"></span>
+              <span class="text-sm font-semibold text-stone-800 truncate">${cat.name}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-semibold text-stone-500 w-10 text-right">${cat.pct}%</span>
+              <span class="text-sm font-bold text-stone-900 w-24 text-right">${fmt(amount)}</span>
+            </div>
+          </div>
+          <input type="range" min="0" max="65" step="1" value="${cat.pct}" data-idx="${idx}" class="cat-slider w-full h-1.5" />
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.cat-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.idx);
+          state.categories[i].pct = Number(e.target.value);
+          updateAll(false);
+        });
+      });
+    }
+
+    function updateKPIsAndChart() {
+      const totalPct = state.categories.reduce((s, c) => s + c.pct, 0);
+      const perGuest = state.guests > 0 ? state.budget / state.guests : 0;
+      const contCat = state.categories.find(c => c.id === 'contingency');
+      const contAmt = contCat ? (state.budget * contCat.pct) / 100 : 0;
+
+      document.getElementById('budgetBadge').textContent = fmt(state.budget);
+      document.getElementById('guestBadge').textContent = `${state.guests} guests`;
+      document.getElementById('kpiPerGuest').textContent = fmt(perGuest);
+      document.getElementById('kpiTotalPct').textContent = `${totalPct}%`;
+      document.getElementById('kpiContingency').textContent = fmt(contAmt);
+
+      const hint = document.getElementById('kpiPctHint');
+      if (totalPct === 100) {
+        hint.textContent = 'Perfectly balanced at 100%';
+        hint.className = 'text-xs text-emerald-700 mt-1';
+      } else if (totalPct > 100) {
+        hint.textContent = `Over by ${totalPct - 100}% — click Auto-Balance`;
+        hint.className = 'text-xs text-rose-600 font-semibold mt-1';
+      } else {
+        hint.textContent = `${100 - totalPct}% unallocated buffer`;
+        hint.className = 'text-xs text-amber-700 font-semibold mt-1';
+      }
+
+      const dataVals = state.categories.map(c => Math.round((state.budget * c.pct) / 100));
+      if (!chartInstance) {
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: state.categories.map(c => c.name),
+            datasets: [{ data: dataVals, backgroundColor: state.categories.map(c => c.color), borderWidth: 1 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { display: false } }
+          }
+        });
+      } else {
+        chartInstance.data.datasets[0].data = dataVals;
+        chartInstance.update();
+      }
+    }
+
+    function updateAll(rebuildRows = true) {
+      if (rebuildRows) {
+        renderCategories();
+      } else {
+        const rows = document.querySelectorAll('#categoryList > div');
+        state.categories.forEach((cat, idx) => {
+          if (rows[idx]) {
+            const spans = rows[idx].querySelectorAll('span');
+            spans[2].textContent = `${cat.pct}%`;
+            spans[3].textContent = fmt((state.budget * cat.pct) / 100);
+          }
+        });
+      }
+      updateKPIsAndChart();
+    }
+
+    document.getElementById('currencySelect').addEventListener('change', (e) => {
+      state.currency = e.target.value;
+      updateAll(true);
+    });
+
+    function syncBudget(val) {
+      const n = Math.max(1000, Number(val) || 1000);
+      state.budget = n;
+      document.getElementById('budgetInput').value = n;
+      document.getElementById('budgetSlider').value = Math.min(150000, Math.max(5000, n));
+      updateAll(true);
+    }
+
+    function syncGuests(val) {
+      const n = Math.max(2, Number(val) || 2);
+      state.guests = n;
+      document.getElementById('guestInput').value = n;
+      document.getElementById('guestSlider').value = Math.min(400, Math.max(10, n));
+      updateAll(false);
+    }
+
+    document.getElementById('budgetInput').addEventListener('input', (e) => syncBudget(e.target.value));
+    document.getElementById('budgetSlider').addEventListener('input', (e) => syncBudget(e.target.value));
+    document.getElementById('guestInput').addEventListener('input', (e) => syncGuests(e.target.value));
+    document.getElementById('guestSlider').addEventListener('input', (e) => syncGuests(e.target.value));
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        const p = PRESETS[key];
+        if (!p) return;
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+        });
+        btn.className = 'preset-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-emerald-900 text-white transition';
+        state.budget = p.budget;
+        state.guests = p.guests;
+        p.pcts.forEach((v, i) => { state.categories[i].pct = v; });
+        document.getElementById('budgetInput').value = p.budget;
+        document.getElementById('budgetSlider').value = p.budget;
+        document.getElementById('guestInput').value = p.guests;
+        document.getElementById('guestSlider').value = p.guests;
+        updateAll(true);
+      });
+    });
+
+    document.getElementById('normalizeBtn').addEventListener('click', () => {
+      const total = state.categories.reduce((s, c) => s + c.pct, 0);
+      if (total <= 0) return;
+      let running = 0;
+      state.categories.forEach((c, i) => {
+        if (i === state.categories.length - 1) {
+          c.pct = Math.max(0, 100 - running);
+        } else {
+          c.pct = Math.round((c.pct / total) * 100);
+          running += c.pct;
+        }
+      });
+      updateAll(true);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.currency = '$';
+      state.budget = 30000;
+      state.guests = 120;
+      state.categories = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+      document.getElementById('currencySelect').value = '$';
+      document.getElementById('budgetInput').value = 30000;
+      document.getElementById('budgetSlider').value = 30000;
+      document.getElementById('guestInput').value = 120;
+      document.getElementById('guestSlider').value = 120;
+      updateAll(true);
+    });
+
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const lines = [
+        `2027-2028 Wedding Budget Plan (${fmt(state.budget)} | ${state.guests} Guests | ${fmt(state.budget / Math.max(1, state.guests))}/guest)`,
+        ...state.categories.map(c => `- ${c.name}: ${c.pct}% (${fmt((state.budget * c.pct) / 100)})`)
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const toast = document.getElementById('copyToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    });
+
+    document.getElementById('leadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const msg = document.getElementById('leadMsg');
+      msg.textContent = `Ready! Connect your GHL/ConvertKit webhook to deliver the 20% off coupon & PDF to ${email}.`;
+      msg.classList.remove('hidden');
+      document.getElementById('emailInput').value = '';
+    });
+
+    updateAll(true);
+  </script>
+</body>
+</html>
